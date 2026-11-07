@@ -1,0 +1,713 @@
+TP 7:
+Convolution Filters with
+Python + OpenCV
+
+
+
+
+                           Page | 1
+TP Objectives
+Understand the principle of filtering and its use while preparing an image for
+processing such as edge detection.
+
+Targeted skills:
+
+   •   Understand the principle of convolution;
+   •   Build/use a convolution kernel;
+   •   Modify kernel parameters;
+   •   Analyze the effect of filtering on details;
+   •   Compare several algorithms.
+
+
+
+1. TP 1: Mean Filter
+
+   1.1.       Objective:
+Understand the principle of convolution and use a mean filter to reduce noise.
+For a noisy image:
+   • Apply a 3×3 mean filter;
+   • Apply a 5×5 filter;
+   • Apply a 15×15 filter;
+   • Compare the results;
+   • Manually create a mean filter kernel;
+   • Perform convolution with filter2D.
+
+
+   1.2.       Interpretation
+For the following kernel:
+
+
+
+
+We replace each pixel with the average of its neighbors.
+The larger the kernel, the stronger the smoothing, but the more details are lost.
+
+                                                                                 Page | 2
+   1.3.        Implementation
+
+Code : exercice 1\exo1.py
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+image = cv2.imread("image_bruitee_1.jpg")
+
+image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+blur3 = cv2.blur(image, (3, 3))
+blur5 = cv2.blur(image, (5, 5))
+blur8 = cv2.blur(image, (8, 8))
+blur12 = cv2.blur(image, (12, 12))
+blur15 = cv2.blur(image, (15, 15))
+
+plt.figure(figsize=(12, 12))
+
+images = [image, blur3, blur5, blur8,blur12, blur15]
+titles = ["Originale.jpg", "3x3.jpg", "5x5.jpg","8x8.jpg","12x12.jpg", "15x15.jpg"]
+
+for i in range(6):
+    plt.subplot(2, 3, i+1)
+    plt.imshow(images[i])
+    plt.title(titles[i])
+    plt.axis("off")
+    image = cv2.cvtColor(images[i], cv2.COLOR_RGB2BGR)
+    cv2.imwrite(titles[i],image)
+
+plt.show()
+
+
+
+   1.4.        Manual Convolution
+You can build the filter manually:
+kernel = np.ones((3, 3), np.float32) / 9
+
+result = cv2.filter2D(image, -1, kernel)
+
+plt.imshow(result)
+plt.axis("off")
+plt.show()
+
+
+
+
+                                                                                      Page | 3
+   1.5.       Execution
+
+
+
+
+                          Figure 1: Application to image_bruitee_1.jpg
+
+
+
+
+    2.        TP 2: Gaussian Filter
+   2.1.       Objective:
+Understand Gaussian filtering and its role in noise reduction.
+
+Compare:
+
+   •   Gaussian 3×3 ;
+   •   Gaussian 7×7 ;
+   •   Gaussian 15×15 ;
+   •   different sigma values.
+
+   2.2.       Interpretation
+For the following kernel:
+
+
+
+
+                                                                         Page | 4
+We replace each pixel with the convolution product of its neighbors.
+Similarly, the larger the kernel, the stronger the smoothing, but the more details are
+lost.
+
+
+
+
+             Figure 2: Discrete approximation of the Gaussian kernels 3x3, 5x5, 7x7
+
+
+
+
+   2.3.        Implementation
+
+Code : exercice 2\exo2.py
+
+import cv2
+import matplotlib.pyplot as plt
+
+image = cv2.imread("image_bruitee_3.jpg")
+image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+g3 = cv2.GaussianBlur(image, (3, 3), 0)
+g7 = cv2.GaussianBlur(image, (7, 7), 0)
+g15 = cv2.GaussianBlur(image, (15, 15), 0)
+
+plt.figure(figsize=(12, 8))
+
+for i, (img, title) in enumerate([
+    (image, "Originale.jpg"),
+    (g3, "Gaussian 3x3.jpg"),
+    (g7, "Gaussian 7x7.jpg"),
+    (g15, "Gaussian 15x15.jpg")
+]):
+
+    plt.subplot(2, 2, i+1)
+    plt.imshow(img)
+    plt.title(title)
+    plt.axis("off")
+    image = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
+    cv2.imwrite(title,image)
+
+plt.show()
+
+
+
+
+                                                                                      Page | 5
+   2.4.       Execution
+
+
+
+
+                       Figure 1 : Application sur image_bruitee_3.jpg
+
+
+
+   2.5.       Influence de sigma
+Please test changing the sigma parameter:
+g_sigma1 = cv2.GaussianBlur(image, (9, 9), 1)
+g_sigma5 = cv2.GaussianBlur(image, (9, 9), 5)
+g_sigma10 = cv2.GaussianBlur(image, (9, 9), 10)
+
+Questions
+
+   1. What is the effect of increasing sigma?
+
+   2. Why is the Gaussian filter often used before Canny?
+
+   3. What is the difference compared with the mean filter?
+
+
+
+
+    3.        TP 3: Median Filter
+            3.1.     Objective:
+Study the median filter and its effectiveness against impulse / salt-and-pepper noise.
+
+
+                                                                               Page | 6
+Artificially add noise to an image and compare:
+
+   •   mean filter;
+   •   Gaussian filter;
+   •   median filter.
+
+
+
+            3.2.       Interpretation
+For impulse noise, the median filter is generally particularly suitable because it replaces the
+pixel with the median of its neighborhood, which limits the influence of extreme values.
+
+
+
+
+            3.3.       Execution
+
+
+
+
+                Figure 4: Effectiveness against impulse / salt-and-pepper noise
+
+
+
+
+    4.         TP 4: Filter Comparison
+            4.1.       Objective:
+Experimentally compare several filters.
+Required Work:
+Create three noisy images:
+   • Gaussian noise;
+   • salt-and-pepper noise;
+
+                                                                                         Page | 7
+   •     uniform noise.
+Test:
+   •     mean;
+   •     Gaussian;
+   •     median;
+   •     bilateral.
+
+Calculate an error measure between the original image and the filtered image.
+
+
+
+             4.2.     Implementation
+Noise generation code:
+   • Gaussian noise;
+   • salt-and-pepper noise;
+   • uniform noise.
+Code : exercice 4\bruit.py
+
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# --------------------------------------------------
+# 1. Load the image
+# --------------------------------------------------
+
+image = cv2.imread("image_bruitee_4.jpg")
+
+# BGR -> RGB conversion for display with Matplotlib
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+# --------------------------------------------------
+# 2. Gaussian noise
+# --------------------------------------------------
+
+def bruit_gaussien(image, moyenne=0, sigma=25):
+    """
+    Ajoute un bruit gaussien à l'image.
+    moyenne : moyenne du bruit
+    sigma   : écart-type du bruit
+    """
+
+       bruit = np.random.normal(moyenne, sigma, image.shape)
+
+       image_bruitee = image.astype(np.float32) + bruit
+
+       # Limit values between 0 and 255
+       image_bruitee = np.clip(image_bruitee, 0, 255)
+
+       return image_bruitee.astype(np.uint8)
+
+
+                                                                            Page | 8
+# --------------------------------------------------
+# 3. Salt-and-pepper noise
+# --------------------------------------------------
+
+def bruit_sel_poivre(image, proportion=0.05):
+    """
+    Ajoute un bruit sel-poivre.
+    proportion : proportion de pixels bruités.
+    """
+
+    image_bruitee = image.copy()
+
+    # Total number of pixels
+    hauteur, largeur = image.shape[:2]
+    nombre_pixels = int(proportion * hauteur * largeur)
+
+    # "Salt" pixels -> white
+    for _ in range(nombre_pixels // 2):
+        x = np.random.randint(0, hauteur)
+        y = np.random.randint(0, largeur)
+        image_bruitee[x, y] = 255
+
+    # "Pepper" pixels -> black
+    for _ in range(nombre_pixels // 2):
+        x = np.random.randint(0, hauteur)
+        y = np.random.randint(0, largeur)
+        image_bruitee[x, y] = 0
+
+    return image_bruitee
+
+
+# --------------------------------------------------
+# 4. Uniform noise
+# --------------------------------------------------
+
+def bruit_uniforme(image, minimum=-30, maximum=30):
+    """
+    Ajoute un bruit uniforme à l'image.
+    """
+
+    bruit = np.random.uniform(
+        minimum,
+        maximum,
+        image.shape
+    )
+
+    image_bruitee = image.astype(np.float32) + bruit
+
+  # Limit values between 0 and 255
+    image_bruitee = np.clip(image_bruitee, 0, 255)
+
+    return image_bruitee.astype(np.uint8)
+
+
+# --------------------------------------------------
+
+
+                                                          Page | 9
+# 5. Generate the three noisy images
+# --------------------------------------------------
+
+image_gaussien = bruit_gaussien(image)
+image_sel_poivre = bruit_sel_poivre(image)
+image_uniforme = bruit_uniforme(image)
+
+
+# --------------------------------------------------
+# 6. Display
+# --------------------------------------------------
+
+plt.figure(figsize=(12, 8))
+
+plt.subplot(2, 2, 1)
+plt.imshow(image_rgb)
+plt.title("Image originale")
+plt.axis("off")
+
+plt.subplot(2, 2, 2)
+plt.imshow(cv2.cvtColor(image_gaussien, cv2.COLOR_BGR2RGB))
+plt.title("Bruit gaussien")
+plt.axis("off")
+
+plt.subplot(2, 2, 3)
+plt.imshow(cv2.cvtColor(image_sel_poivre, cv2.COLOR_BGR2RGB))
+plt.title("Bruit sel-poivre")
+plt.axis("off")
+
+plt.subplot(2, 2, 4)
+plt.imshow(cv2.cvtColor(image_uniforme, cv2.COLOR_BGR2RGB))
+plt.title("Bruit uniforme")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+
+# --------------------------------------------------
+# 7. Save the images
+# --------------------------------------------------
+
+cv2.imwrite("image_bruit_gaussien.jpg", image_gaussien)
+cv2.imwrite("image_bruit_sel_poivre.jpg", image_sel_poivre)
+cv2.imwrite("image_bruit_uniforme.jpg", image_uniforme)
+
+Code for calculating the difference using MSE:
+Code : exercice 4\exo4.py
+
+
+import cv2
+import numpy as np
+
+original = cv2.imread("image_bruitee_2.jpg")
+
+gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
+
+                                                                Page | 10
+mean = cv2.blur(gray, (5,5))
+gaussian = cv2.GaussianBlur(gray, (5,5), 0)
+median = cv2.medianBlur(gray, 5)
+bilateral = cv2.bilateralFilter(gray, 9, 75, 75)
+
+def mse(img1, img2):
+    return np.mean((img1.astype(float) - img2.astype(float)) ** 2)
+
+print("Mean filter MSE:", mse(gray, mean))
+print("Gaussian MSE:", mse(gray, gaussian))
+print("Median MSE:", mse(gray, median))
+print("Bilateral MSE:", mse(gray, bilateral))
+
+
+
+
+            4.3.     Interpretation
+
+Execution results:
+
+
+
+
+Important question
+
+Does a lower MSE always mean that the image is visually better?
+
+No. A numerical metric must be interpreted according to the processing objective.
+
+
+
+    5.         TP 5: Gradient and Sobel Filter
+
+   5.1.        Objective:
+Understand image derivatives and detect edges using Sobel.
+
+Calculate:
+   • Horizontal gradient;
+   • Vertical gradient;
+   • Gradient magnitude;
+Compare different Sobel kernels.
+
+
+            5.2.     Interpretation
+For the following formula:
+
+                                                                              Page | 11
+The 3×3 matrix filter is generated:
+
+
+
+
+We replace each pixel with the average of its neighbors.
+The larger the kernel, the stronger the smoothing, but the more details are lost.
+
+
+           5.3.      Implementation
+
+Code : exercice 5\exo5.py
+
+
+
+You can build the filter manually:
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+image = cv2.imread("cells3.jpg", cv2.IMREAD_GRAYSCALE)
+
+sobel_x = cv2.Sobel(image, cv2.CV_64F, 1, 0, ksize=3)
+sobel_y = cv2.Sobel(image, cv2.CV_64F, 0, 1, ksize=3)
+
+magnitude = cv2.magnitude(
+    sobel_x.astype(np.float32),
+    sobel_y.astype(np.float32)
+)
+
+sobel_x = cv2.convertScaleAbs(sobel_x)
+sobel_y = cv2.convertScaleAbs(magnitude)
+
+plt.figure(figsize=(16,4))
+
+plt.subplot(1,4,1)
+plt.imshow(image, cmap="gray")
+plt.title("Original")
+
+plt.subplot(1,4,2)
+plt.imshow(sobel_x, cmap="gray")
+plt.title("Sobel X")
+
+
+                                                                              Page | 12
+plt.subplot(1,4,3)
+plt.imshow(sobel_y, cmap="gray")
+plt.title("Sobel Y")
+
+plt.subplot(1,4,4)
+plt.imshow(magnitude, cmap="gray")
+plt.title("Magnitude")
+
+
+plt.show()
+
+
+
+
+           5.4.      Execution
+
+
+
+
+    6. TP 6: Laplacian and Image
+      Enhancement
+
+           6.1.      Objective:
+Understand the Laplacian and its use for detecting rapid intensity variations and
+enhancing edges.
+
+
+           6.2.      Implementation
+
+Code : exercice 6\exo6.py
+
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+                                                                             Page | 13
+image = cv2.imread("coins.jpg", cv2.IMREAD_GRAYSCALE)
+
+laplacian = cv2.Laplacian(image, cv2.CV_64F)
+
+laplacian_abs = cv2.convertScaleAbs(laplacian)
+
+plt.figure(figsize=(10,4))
+
+plt.subplot(1,2,1)
+plt.imshow(image, cmap="gray")
+plt.title("Original")
+
+plt.subplot(1,2,2)
+plt.imshow(laplacian_abs, cmap="gray")
+plt.title("Laplacien")
+
+plt.show()
+
+
+
+
+Or manually:
+kernel = np.array([
+    [0, -1, 0],
+    [-1, 5, -1],
+    [0, -1, 0]
+])
+
+sharp = cv2.filter2D(image, -1, kernel)
+
+plt.imshow(sharp, cmap="gray")
+plt.axis("off")
+plt.show()
+
+
+
+
+             6.3.     Interpretation
+Questions
+
+   •   Try applying smoothing before the Laplacian.
+
+   •   Why is the Laplacian sensitive to noise?
+
+             6.4.     Execution
+
+
+
+
+                                                        Page | 14
+    7.         TP 7: Edge Detection with Canny
+
+            7.1.       Objective:
+Understand the Canny algorithm.
+
+Steps
+   •    noise reduction;
+   •    gradient calculation;
+   •    non-maximum suppression;
+   •    double thresholding;
+   •    hysteresis.
+
+            7.2.       Operation
+Algorithm steps
+
+   •    Smoothing (Gaussian Blur): The image is blurred to remove visual noise (small
+        unwanted points).
+
+   •    Gradient calculation: The algorithm calculates the change in brightness (the gradient)
+        to identify transition areas between light and dark.
+
+        Example
+
+
+
+
+                                                                                     Page | 15
+   •   Non-maximum suppression: The image is thinned to keep only the strongest pixels
+       and obtain thin lines.
+
+   •   Double thresholding: Two thresholds (high and low) are set. Pixels above the high
+       threshold form true edges, those below it are rejected, and those between the two
+       are kept if they are connected to a valid edge.
+
+             7.3.    Implementation
+Code : exercice 7\exo7.py
+
+
+import cv2
+import matplotlib.pyplot as plt
+
+image = cv2.imread("cells.jpg", cv2.IMREAD_GRAYSCALE)
+
+blur = cv2.GaussianBlur(image, (5,5), 0)
+
+edges1 = cv2.Canny(blur, 50, 150)
+edges2 = cv2.Canny(blur, 100, 200)
+edges3 = cv2.Canny(blur, 150, 250)
+
+plt.figure(figsize=(12,8))
+
+for i, (img, title) in enumerate([
+    (image, "Originale"),
+    (edges1, "50-150"),
+    (edges2, "100-200"),
+    (edges3, "150-250")
+]):
+
+    plt.subplot(2,2,i+1)
+    plt.imshow(img, cmap="gray")
+    plt.title(title)
+    plt.axis("off")
+
+plt.show()
+
+
+
+
+             7.4.    Interpretation
+Questions
+
+   1. What happens if the thresholds are too low?
+
+
+                                                                                  Page | 16
+2. What happens if they are too high?
+
+3. Why perform Gaussian Blur before Canny?
+
+
+
+       7.5.      Execution
+
+
+
+
+                          Figure 5: Execution on coins.jpg
+
+
+
+
+                                                             Page | 17
+                                 Figure 6: Execution on cellss.jpg
+
+
+
+
+    8.          Mini-Project work to be done
+
+            8.1.          Objective:
+Build a complete pipeline:
+Image → Grayscale → Noise Reduction → Filtering → Gradient → Canny → Edges
+
+            8.2.          Travail demandé
+Develop a program that allows the user to choose:
+
+   •   the filter;
+
+   •   the kernel size;
+
+   •   the Canny thresholds.
+
+With an interactive interface using OpenCV
+
+You will also be required to test:
+
+   •   Gaussian + Canny
+
+                                                                     Page | 18
+•   Median + Canny
+•   Bilateral + Canny
+
+
+
+
+                        Page | 19
+
